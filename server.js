@@ -24,6 +24,36 @@ app.get('/health', (req, res) => {
   });
 });
 
+// 임시 GPT 연결 진단 엔드포인트 (진단 후 삭제 예정)
+app.get('/debug/gpt', async (req, res) => {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    return res.json({ ok: false, reason: 'OPENAI_API_KEY 환경변수 없음' });
+  }
+
+  try {
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [{ role: 'user', content: '안녕' }],
+        max_tokens: 10,
+      }),
+    });
+    const data = await response.json();
+    if (data.error) {
+      return res.json({ ok: false, reason: data.error.message, keyPrefix: apiKey.slice(0, 12) + '...' });
+    }
+    return res.json({ ok: true, reply: data.choices[0].message.content, keyPrefix: apiKey.slice(0, 12) + '...' });
+  } catch (err) {
+    return res.json({ ok: false, reason: err.message, keyPrefix: apiKey.slice(0, 12) + '...' });
+  }
+});
+
 // 카카오 Webhook
 app.use('/webhook', webhookRouter);
 
