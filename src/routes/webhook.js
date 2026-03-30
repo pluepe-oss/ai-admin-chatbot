@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { verifyKakaoHmac } from '../middleware/hmac.js';
 import { classifyIntent, generateAnswer } from '../services/gptService.js';
 import { getRelevantContext } from '../services/sheetService.js';
 import { buildSimpleResponse, buildWaitingResponse } from '../services/kakaoService.js';
@@ -11,18 +10,22 @@ const router = Router();
 /**
  * POST /webhook/kakao
  *
+ * 카카오 오픈빌더 스킬 서버 요청/응답 형식 준수
+ * 요청: { intent, userRequest: { utterance, user: { id } }, bot }
+ * 응답: { version: "2.0", template: { outputs: [{ simpleText: { text } }] } }
+ *
  * 전체 처리 흐름:
- *   HMAC 검증 → classifyIntent → (simple) getRelevantContext → generateAnswer → 카카오 응답
- *                              → (complex) sendAlert(비동기) → 대기 안내 응답
+ *   classifyIntent → (simple) getRelevantContext → generateAnswer → 카카오 응답
+ *                 → (complex) sendAlert(비동기) → 대기 안내 응답
  *   → 모든 경우 appendLog 기록
  */
-router.post('/kakao', verifyKakaoHmac, async (req, res) => {
+router.post('/kakao', async (req, res) => {
   const body = req.body;
   const utterance = body?.userRequest?.utterance?.trim();
   const kakaoUserId = body?.userRequest?.user?.id;
 
   if (!utterance) {
-    return res.status(400).json({ error: '사용자 발화(utterance)가 없습니다.' });
+    return res.json(buildWaitingResponse());
   }
 
   console.log(`\n[Webhook] 수신 | 발화: "${utterance}" | userId: ${kakaoUserId || '알 수 없음'}`);

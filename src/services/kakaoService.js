@@ -51,7 +51,7 @@ export function buildSimpleResponse(text, quickReplies = DEFAULT_QUICK_REPLIES) 
  */
 export function buildWaitingResponse() {
   const text =
-    '안녕하세요! 😊 담당 선생님이 확인 후 빠르게 연락드리겠습니다.\n📞 직접 문의: 010-XXXX-XXXX (운영 시간 09:00~18:00)';
+    '안녕하세요! 😊 담당 선생님이 확인 후 빠르게 연락드리겠습니다.\n📞 직접 문의: 010-XXXX-XXXX (24시간 접수 가능)';
 
   return {
     version: '2.0',
